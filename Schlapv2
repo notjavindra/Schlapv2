@@ -1,7 +1,6 @@
 -- Load WindUI
 local Version = "1.6.31"
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/download/" .. Version .. "/main.lua"))()
-
 -- Services
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -11,7 +10,6 @@ local LocalPlayer = Players.LocalPlayer
 local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
 local Humanoid = Character:WaitForChild("Humanoid")
 local Workspace = game:GetService("Workspace")
-
 -- Variables
 local WalkSpeedValue, JumpPowerValue = 16, 50
 local SpeedEnabled = false
@@ -33,11 +31,10 @@ local AuraSwitchDelay = 2 -- Seconds before switching targets
 local LastToolWarningTime = 0 -- Debounce for tool warning notifications
 local ToolWarningCooldown = 5 -- Seconds between tool warnings
 local ESPConnections = {} -- Store ESP connections for cleanup
-
 -- Schlap Tools (Correct tool names for Schlap game)
 local SchlapTools = {
     "Basic",
-    "Charged", 
+    "Charged",
     "Medic",
     "Toxic",
     "Jester",
@@ -51,7 +48,6 @@ local SchlapTools = {
     "Godly",
     "Midas"
 }
-
 -- Create Window with WindUI
 local Window = WindUI:CreateWindow({
     Title = "Schlap | Merqury Hub",
@@ -60,16 +56,15 @@ local Window = WindUI:CreateWindow({
     Folder = "SchlapConfig",
     Size = UDim2.fromOffset(580, 460),
     KeySystem = {
-        Key = "",
-        Note = "The key is nothing",
-        URL = "https://example.com",
+        Key = "MERQURYHUB_1.7",
+        Note = "Enter the key to access Merqury Hub for Schlap",
+        URL = "https://discord.gg/merquryhub", -- Replace with actual URL
         SaveKey = true
     },
     Transparent = true,
     Theme = "Dark",
     SideBarWidth = 170
 })
-
 -- Notification helper function
 local function showNotification(title, content, duration)
     WindUI:Notify({
@@ -78,17 +73,15 @@ local function showNotification(title, content, duration)
         Duration = duration or 3
     })
 end
-
 -- === MAIN TAB ===
-local mainTab = Window:CreateTab({
+local mainTab = Window:Tab({
     Title = "Main",
     Icon = "rbxassetid://4483345998"
 })
-
 -- Auto Slap
-local autoSlapToggle = mainTab:CreateToggle({
+local autoSlapToggle = mainTab:Toggle({
     Title = "Auto Slap",
-    Description = "Automatically slaps nearby players",
+    Desc = "Automatically slaps nearby players",
     Default = false,
     Callback = function(state)
         AutoSlapEnabled = state
@@ -99,11 +92,10 @@ local autoSlapToggle = mainTab:CreateToggle({
         end
     end
 })
-
 -- Auto Slap Aura (Not Recommended)
-local autoSlapAuraToggle = mainTab:CreateToggle({
+local autoSlapAuraToggle = mainTab:Toggle({
     Title = "Auto Slap Aura (Not Recommended)",
-    Description = "Teleports to players and slaps them",
+    Desc = "Teleports to players and slaps them",
     Default = false,
     Callback = function(state)
         AutoSlapAuraEnabled = state
@@ -115,11 +107,10 @@ local autoSlapAuraToggle = mainTab:CreateToggle({
         end
     end
 })
-
 -- AntiVoid Toggle
-local antiVoidToggle = mainTab:CreateToggle({
+local antiVoidToggle = mainTab:Toggle({
     Title = "Antivoid",
-    Description = "Prevents falling into the void",
+    Desc = "Prevents falling into the void",
     Default = false,
     Callback = function(state)
         AntiVoidEnabled = state
@@ -160,11 +151,10 @@ local antiVoidToggle = mainTab:CreateToggle({
         end
     end
 })
-
 -- AntiRagdoll Toggle
-local antiRagdollToggle = mainTab:CreateToggle({
+local antiRagdollToggle = mainTab:Toggle({
     Title = "AntiRagdoll",
-    Description = "Prevents ragdoll physics",
+    Desc = "Prevents ragdoll physics",
     Default = false,
     Callback = function(state)
         AntiRagdollEnabled = state
@@ -175,17 +165,15 @@ local antiRagdollToggle = mainTab:CreateToggle({
         end
     end
 })
-
 -- === VISUAL TAB ===
-local visualTab = Window:CreateTab({
+local visualTab = Window:Tab({
     Title = "Visual",
     Icon = "rbxassetid://4483345998"
 })
-
 -- ESP Functions
 local function createPlayerESP(player)
     if not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then return end
-    
+   
     local espBox = Instance.new("BoxHandleAdornment")
     espBox.Name = "PlayerESP_" .. player.Name
     espBox.Size = Vector3.new(4, 6, 1)
@@ -195,19 +183,17 @@ local function createPlayerESP(player)
     espBox.ZIndex = 1
     espBox.Adornee = player.Character.HumanoidRootPart
     espBox.Parent = player.Character.HumanoidRootPart
-    
+   
     -- Store connection for cleanup
     if not ESPConnections[player.Name] then
         ESPConnections[player.Name] = {}
     end
     ESPConnections[player.Name].Players = espBox
 end
-
 local function createUsersESP()
     -- Look for NPCs/Bots in workspace
     for _, obj in pairs(Workspace:GetDescendants()) do
         if obj:IsA("Model") and obj:FindFirstChild("HumanoidRootPart") and obj:FindFirstChild("Humanoid") then
-            -- Check if it's not a player character
             local isPlayer = false
             for _, player in pairs(Players:GetPlayers()) do
                 if player.Character == obj then
@@ -215,8 +201,7 @@ local function createUsersESP()
                     break
                 end
             end
-            
-            if not isPlayer then
+            if not isPlayer and (not ESPConnections[obj.Name] or not ESPConnections[obj.Name].Users) then
                 local espBox = Instance.new("BoxHandleAdornment")
                 espBox.Name = "UserESP_" .. obj.Name
                 espBox.Size = Vector3.new(4, 6, 1)
@@ -226,8 +211,6 @@ local function createUsersESP()
                 espBox.ZIndex = 1
                 espBox.Adornee = obj.HumanoidRootPart
                 espBox.Parent = obj.HumanoidRootPart
-                
-                -- Store connection for cleanup
                 if not ESPConnections[obj.Name] then
                     ESPConnections[obj.Name] = {}
                 end
@@ -236,7 +219,6 @@ local function createUsersESP()
         end
     end
 end
-
 local function removeAllESP(espType)
     for name, connections in pairs(ESPConnections) do
         if connections[espType] then
@@ -245,11 +227,10 @@ local function removeAllESP(espType)
         end
     end
 end
-
 -- Players ESP Toggle
-local playersESPToggle = visualTab:CreateToggle({
+local playersESPToggle = visualTab:Toggle({
     Title = "Players ESP (Blue)",
-    Description = "Shows ESP for all players",
+    Desc = "Shows ESP for all players",
     Default = false,
     Callback = function(state)
         PlayersESPEnabled = state
@@ -268,11 +249,10 @@ local playersESPToggle = visualTab:CreateToggle({
         end
     end
 })
-
 -- Users ESP Toggle (NPCs/Bots)
-local usersESPToggle = visualTab:CreateToggle({
+local usersESPToggle = visualTab:Toggle({
     Title = "Users ESP (Red)",
-    Description = "Shows ESP for NPCs/Bots",
+    Desc = "Shows ESP for NPCs/Bots",
     Default = false,
     Callback = function(state)
         UsersESPEnabled = state
@@ -287,17 +267,15 @@ local usersESPToggle = visualTab:CreateToggle({
         end
     end
 })
-
 -- === MISC TAB ===
-local miscTab = Window:CreateTab({
+local miscTab = Window:Tab({
     Title = "Misc",
     Icon = "rbxassetid://4483345998"
 })
-
 -- WalkSpeed Slider
-local walkSpeedSlider = miscTab:CreateSlider({
+local walkSpeedSlider = miscTab:Slider({
     Title = "WalkSpeed",
-    Description = "Adjust your walking speed",
+    Desc = "Adjust your walking speed",
     Default = 16,
     Min = 16,
     Max = 200,
@@ -308,11 +286,10 @@ local walkSpeedSlider = miscTab:CreateSlider({
         showNotification("WalkSpeed", "WalkSpeed set to " .. value)
     end
 })
-
 -- JumpPower Slider
-local jumpPowerSlider = miscTab:CreateSlider({
+local jumpPowerSlider = miscTab:Slider({
     Title = "JumpPower",
-    Description = "Adjust your jump power",
+    Desc = "Adjust your jump power",
     Default = 50,
     Min = 50,
     Max = 200,
@@ -323,21 +300,19 @@ local jumpPowerSlider = miscTab:CreateSlider({
         showNotification("JumpPower", "JumpPower set to " .. value)
     end
 })
-
 -- Rejoin Button
-local rejoinButton = miscTab:CreateButton({
+local rejoinButton = miscTab:Button({
     Title = "Rejoin",
-    Description = "Rejoin the current server",
+    Desc = "Rejoin the current server",
     Callback = function()
         TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
         showNotification("Rejoin", "Attempting to rejoin the server...")
     end
 })
-
 -- Server Hop Button
-local serverHopButton = miscTab:CreateButton({
+local serverHopButton = miscTab:Button({
     Title = "Server Hop",
-    Description = "Join a different server",
+    Desc = "Join a different server",
     Callback = function()
         local Servers = {}
         local Success, Response = pcall(function()
@@ -361,11 +336,10 @@ local serverHopButton = miscTab:CreateButton({
         end
     end
 })
-
 -- Spin Bot Toggle
-local spinBotToggle = miscTab:CreateToggle({
+local spinBotToggle = miscTab:Toggle({
     Title = "Spin Bot",
-    Description = "Makes your character spin continuously",
+    Desc = "Makes your character spin continuously",
     Default = false,
     Callback = function(state)
         SpinBotEnabled = state
@@ -376,7 +350,6 @@ local spinBotToggle = miscTab:CreateToggle({
         end
     end
 })
-
 -- === RUN SERVICE ===
 RunService.RenderStepped:Connect(function()
     -- Apply WalkSpeed/JumpPower
@@ -384,7 +357,7 @@ RunService.RenderStepped:Connect(function()
         Humanoid.WalkSpeed = WalkSpeedValue
         Humanoid.JumpPower = JumpPowerValue
     end
-    
+   
     -- Function to find any available Schlap tool
     local function findSchlapTool()
         for _, toolName in pairs(SchlapTools) do
@@ -395,7 +368,7 @@ RunService.RenderStepped:Connect(function()
         end
         return nil, nil
     end
-    
+   
     -- Function to show tool warning with specific tool list
     local function showToolWarning()
         local currentTime = tick()
@@ -405,7 +378,7 @@ RunService.RenderStepped:Connect(function()
             showNotification("⚠️ No Schlap Tool Found", "Please equip one of these tools: " .. toolList, 6)
         end
     end
-    
+   
     -- Auto Slap logic (normal)
     if AutoSlapEnabled and not AutoSlapAuraEnabled then
         local currentTime = tick()
@@ -419,7 +392,7 @@ RunService.RenderStepped:Connect(function()
                         if tool and Humanoid and Humanoid.Health > 0 and Humanoid:GetState() ~= Enum.HumanoidStateType.Dead then
                             if tool.Parent ~= Character then
                                 Humanoid:EquipTool(tool)
-                                task.wait(0.3)
+                                task.wait(rows)
                             end
                             if tool:IsA("Tool") and tool.Parent == Character then
                                 local success, err = pcall(function()
@@ -438,32 +411,32 @@ RunService.RenderStepped:Connect(function()
             end
         end
     end
-    
+   
     -- Auto Slap Aura logic (teleports to players)
     if AutoSlapAuraEnabled and Character and Character:FindFirstChild("HumanoidRootPart") then
         local currentTime = tick()
         if currentTime - LastAuraTime >= AuraSwitchDelay then
             LastAuraTime = currentTime
-            
+           
             local players = {}
             for _, player in pairs(Players:GetPlayers()) do
                 if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
                     table.insert(players, player)
                 end
             end
-            
+           
             if #players > 0 then
                 -- Cycle through players
                 if AuraTargetIndex > #players then
                     AuraTargetIndex = 1
                 end
-                
+               
                 local targetPlayer = players[AuraTargetIndex]
                 if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
                     -- Teleport to target player
                     local targetPosition = targetPlayer.Character.HumanoidRootPart.Position
                     Character.HumanoidRootPart.CFrame = CFrame.new(targetPosition + Vector3.new(2, 0, 0))
-                    
+                   
                     -- Try to slap with any available tool
                     local tool, toolName = findSchlapTool()
                     if tool and Humanoid and Humanoid.Health > 0 then
@@ -482,19 +455,19 @@ RunService.RenderStepped:Connect(function()
                     else
                         showToolWarning()
                     end
-                    
+                   
                     -- Move to next target
                     AuraTargetIndex = AuraTargetIndex + 1
                 end
             end
         end
     end
-    
+   
     -- Spin Bot logic
     if SpinBotEnabled and Character:FindFirstChild("HumanoidRootPart") then
         Character.HumanoidRootPart.CFrame = Character.HumanoidRootPart.CFrame * CFrame.Angles(0, math.rad(15), 0)
     end
-    
+   
     -- AntiRagdoll logic
     if AntiRagdollEnabled and Humanoid then
         if Humanoid:GetState() == Enum.HumanoidStateType.Physics then
@@ -502,7 +475,7 @@ RunService.RenderStepped:Connect(function()
         end
         Humanoid.PlatformStand = false
     end
-    
+   
     -- Update ESP for new players
     if PlayersESPEnabled then
         for _, player in pairs(Players:GetPlayers()) do
@@ -513,13 +486,12 @@ RunService.RenderStepped:Connect(function()
             end
         end
     end
-    
+   
     -- Update ESP for users/NPCs
     if UsersESPEnabled then
         createUsersESP()
     end
 end)
-
 -- Handle new players joining
 Players.PlayerAdded:Connect(function(player)
     if PlayersESPEnabled then
@@ -529,7 +501,6 @@ Players.PlayerAdded:Connect(function(player)
         end)
     end
 end)
-
 -- Handle players leaving
 Players.PlayerRemoving:Connect(function(player)
     if ESPConnections[player.Name] then
@@ -539,7 +510,6 @@ Players.PlayerRemoving:Connect(function(player)
         ESPConnections[player.Name] = nil
     end
 end)
-
 -- Handle Character Respawn
 LocalPlayer.CharacterAdded:Connect(function(newCharacter)
     Character = newCharacter
